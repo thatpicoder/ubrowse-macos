@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Network access — required for browsing -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+
+    <!-- Read user-selected files — for loading extensions folder -->
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+
+    <!-- App sandbox — required for Mac App Store; WKWebView works fine sandboxed -->
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+</dict>
+</plist>
