@@ -42,7 +42,7 @@ class BrowserWindowController: NSObject, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        w.title = incognito ? "UBrowse Explorer 1.3 (Incognito)" : "UBrowse Explorer 1.3"
+        w.title = incognito ? "UBrowse Explorer 1.4 (Incognito)" : "UBrowse Explorer 1.4"
         w.delegate = self
         w.center()
         self.window = w
@@ -320,19 +320,40 @@ class BrowserWindowController: NSObject, NSWindowDelegate {
         }
         return "<html><head><title>History</title><style>body{font-family:-apple-system,Arial;background:#1e1e1e;color:#e0e0e0;padding:20px;}a{color:#4da6ff;text-decoration:none;}a:hover{text-decoration:underline;}li{margin-bottom:10px;}</style></head><body><h1>Browsing History</h1><ul>\(items)</ul></body></html>"
     }
+    
+    private func generateAboutHTML() -> String {
+            return "<html><head><title>About UBrowse</title><style>body{font-family:-apple-system,Tahoma,Geneva,Verdana,sans-serif;background:#1e1e1e;color:#fff;text-align:center;padding-top:50px;}h1{color:#4da6ff;font-size:48px;margin-bottom:5px;}.container{background:#2a2a2a;border-radius:10px;display:inline-block;padding:40px;box-shadow:0 4px 8px rgba(0,0,0,0.5);}p{color:#ccc;font-size:18px;}a{color:#70c5ce;}</style></head><body><div class='container'><h1>UBrowse Explorer</h1><p>Version 1.4</p><p>A lightweight, custom web browser built with Swift and WKWebView.</p><p>&copy; 2026 Streetisreal. All rights reserved.</p><p>Ported to macOS by bitetheapple.</div></body></html>"
+        }
 
     @objc private func navigate() {
-        guard currentTabIndex >= 0 && currentTabIndex < tabs.count else { return }
-        let url = addressBar.stringValue.trimmingCharacters(in: .whitespaces)
-        guard !url.isEmpty else { return }
-        if url == "ubrowse://history" {
-            tabs[currentTabIndex].webView.loadHTMLString(generateHistoryHTML(), baseURL: nil)
-            return
-        }
-        tabs[currentTabIndex].navigate(to: url)
-        window?.makeFirstResponder(tabs[currentTabIndex].webView)
-    }
+            guard currentTabIndex >= 0 && currentTabIndex < tabs.count else { return }
+            var url = addressBar.stringValue.trimmingCharacters(in: .whitespaces)
+            guard !url.isEmpty else { return }
 
+            if url == "ubrowse://history" {
+                tabs[currentTabIndex].webView.loadHTMLString(generateHistoryHTML(), baseURL: nil)
+                return
+            }
+            if url == "ubrowse://about" {
+                tabs[currentTabIndex].webView.loadHTMLString(generateAboutHTML(), baseURL: nil)
+                return
+            }
+
+            var isSearch = false
+            if url.contains(" ") {
+                isSearch = true
+            } else if !url.contains(".") && !url.contains("localhost") && !url.hasPrefix("ubrowse://") {
+                isSearch = true
+            }
+
+            if isSearch {
+                url = Settings.shared.searchURL(for: url)
+                addressBar.stringValue = url
+            }
+
+            tabs[currentTabIndex].navigate(to: url)
+            window?.makeFirstResponder(tabs[currentTabIndex].webView)
+        }
     @objc private func goBack() {
         guard currentTabIndex >= 0 && currentTabIndex < tabs.count else { return }
         tabs[currentTabIndex].goBack()

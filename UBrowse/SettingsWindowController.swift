@@ -16,6 +16,7 @@ class SettingsWindowController: NSObject {
     private var extensionsList: NSTableView!
     private var extensionsScrollView: NSScrollView!
     private var extensionNames: [String] = []
+    private var searchEnginePopup: NSPopUpButton!
 
     var onSettingsSaved: (() -> Void)?
 
@@ -39,20 +40,29 @@ class SettingsWindowController: NSObject {
 
         darkModeCheckbox = NSButton(checkboxWithTitle: "Enable Dark Mode", target: nil, action: nil)
         darkModeCheckbox.state = Settings.shared.isDarkMode ? .on : .off
-        darkModeCheckbox.frame = NSRect(x: 20, y: 285, width: 310, height: 22)
+        darkModeCheckbox.frame = NSRect(x: 20, y: 305, width: 310, height: 22)
         contentView.addSubview(darkModeCheckbox)
 
         extensionsCheckbox = NSButton(checkboxWithTitle: "Enable Extensions (.js files)", target: nil, action: nil)
         extensionsCheckbox.state = Settings.shared.extensionsEnabled ? .on : .off
-        extensionsCheckbox.frame = NSRect(x: 20, y: 255, width: 310, height: 22)
+        extensionsCheckbox.frame = NSRect(x: 20, y: 275, width: 310, height: 22)
         contentView.addSubview(extensionsCheckbox)
+        
+        let searchLabel = NSTextField(labelWithString: "Preferred Search:")
+                searchLabel.frame = NSRect(x: 20, y: 248, width: 140, height: 18)
+                contentView.addSubview(searchLabel)
+
+                searchEnginePopup = NSPopUpButton(frame: NSRect(x: 160, y: 244, width: 150, height: 25))
+                searchEnginePopup.addItems(withTitles: [SearchEngine.google.displayName, SearchEngine.bing.displayName, SearchEngine.duckDuckGo.displayName])
+                searchEnginePopup.selectItem(at: Settings.shared.searchEngine.rawValue)
+                contentView.addSubview(searchEnginePopup)
 
         let homeLabel = NSTextField(labelWithString: "Default Home / New Tab URL:")
-        homeLabel.frame = NSRect(x: 20, y: 225, width: 310, height: 18)
+        homeLabel.frame = NSRect(x: 20, y: 220, width: 310, height: 18)
         contentView.addSubview(homeLabel)
 
         homePageField = NSTextField(string: Settings.shared.homePageURL)
-        homePageField.frame = NSRect(x: 20, y: 198, width: 310, height: 22)
+        homePageField.frame = NSRect(x: 20, y: 193, width: 310, height: 22)
         contentView.addSubview(homePageField)
 
         let extLabel = NSTextField(labelWithString: "Detected Active Extensions:")
@@ -99,6 +109,7 @@ class SettingsWindowController: NSObject {
         Settings.shared.extensionsEnabled = extensionsCheckbox.state == .on
         Settings.shared.homePageURL = homePageField.stringValue
         Settings.shared.save()
+        Settings.shared.searchEngine = SearchEngine(rawValue: searchEnginePopup.indexOfSelectedItem) ?? .google
         onSettingsSaved?()
         let alert = NSAlert()
         alert.messageText = "Settings Saved"
