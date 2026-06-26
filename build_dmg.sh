@@ -2,7 +2,7 @@
 set -e
 
 APP_NAME="UBrowse"
-VERSION="1.3"
+VERSION="1.4"
 DMG_NAME="${APP_NAME}-${VERSION}.dmg"
 SCHEME="UBrowse"
 BUILD_DIR="$(pwd)/.build"
